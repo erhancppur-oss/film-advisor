@@ -321,4 +321,6 @@ const Map<String, String> stringsAr = {
   'about_data': 'مصادر البيانات',
   'about_legal': 'الشؤون القانونية والدعم',
   'rights': 'جميع الحقوق محفوظة.',
+  'more_apps': 'تطبيقاتنا الأخرى',
+  'more_apps_d': 'تطبيقات Maximasoft الأخرى على Google Play',
 };

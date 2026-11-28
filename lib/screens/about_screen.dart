@@ -157,6 +157,11 @@ class AboutScreen extends StatelessWidget {
             title: s.t('about_legal'),
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
             child: Column(children: [
+              _LinkTile(
+                icon: Icons.apps_rounded,
+                label: s.t('more_apps'),
+                onTap: () => openUrl(context, AppConfig.developerPageUrl),
+              ),
               if (AppConfig.hasPrivacyUrl)
                 _LinkTile(
                   icon: Icons.privacy_tip_outlined,

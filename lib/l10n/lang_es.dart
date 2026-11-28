@@ -321,4 +321,6 @@ const Map<String, String> stringsEs = {
   'about_data': 'Fuentes de datos',
   'about_legal': 'Legal y soporte',
   'rights': 'Todos los derechos reservados.',
+  'more_apps': 'Más aplicaciones',
+  'more_apps_d': 'Otras aplicaciones de Maximasoft en Google Play',
 };

@@ -134,6 +134,13 @@ class SettingsScreen extends StatelessWidget {
               .push(AboutScreen.route()),
         ),
         ListTile(
+          leading: const Icon(Icons.apps_rounded),
+          title: Text(s.t('more_apps')),
+          subtitle: Text(s.t('more_apps_d')),
+          trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+          onTap: () => openUrl(context, AppConfig.developerPageUrl),
+        ),
+        ListTile(
           leading: const Icon(Icons.description_outlined),
           title: Text(s.t('licenses')),
           onTap: () => showLicensePage(

@@ -325,4 +325,6 @@ const Map<String, String> stringsTr = {
   'about_data': 'Veri kaynakları',
   'about_legal': 'Yasal bilgiler ve destek',
   'rights': 'Tüm hakları saklıdır.',
+  'more_apps': 'Diğer uygulamalarımız',
+  'more_apps_d': 'Maximasoft\'un Google Play\'deki diğer uygulamaları',
 };

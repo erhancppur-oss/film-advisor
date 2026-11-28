@@ -18,8 +18,11 @@ class AppConfig {
   static const String contactEmail = String.fromEnvironment('CONTACT_EMAIL');
 
   static const String appName = 'Film Advisor';
-  static const String appVersion = '1.3.0';
+  static const String appVersion = '1.3.1';
   static const String developer = 'Maximasoft';
+
+  /// Google Play developer page ("More apps").
+  static const String developerPageUrl = 'https://play.google.com/store/apps/developer?id=Maximasoft';
 
   static const String imageBase = 'https://image.tmdb.org/t/p/';
 
