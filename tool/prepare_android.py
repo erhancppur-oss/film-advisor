@@ -127,6 +127,32 @@ def write_strings():
         )
 
 
+def dark_splash():
+    """The app is dark: no white flash while Flutter starts."""
+    res = APP / "src" / "main" / "res"
+    for folder in ("drawable", "drawable-v21"):
+        d = res / folder
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "launch_background.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
+            '    <item><color android:color="#FF100D0F" /></item>\n'
+            "</layer-list>\n"
+        )
+    for folder in ("values", "values-night"):
+        d = res / folder
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "styles.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+            '    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">\n'
+            '        <item name="android:windowBackground">@drawable/launch_background</item>\n'
+            "    </style>\n"
+            '    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">\n'
+            '        <item name="android:windowBackground">@drawable/launch_background</item>\n'
+            "    </style>\n</resources>\n"
+        )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--app-id", default="com.filmadvisor.app",
@@ -149,6 +175,7 @@ def main():
 
     patch_manifest(APP / "src" / "main" / "AndroidManifest.xml")
     write_strings()
+    dark_splash()
     print("Android project ready. applicationId =", args.app_id)
 
 
