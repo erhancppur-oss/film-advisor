@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/strings.dart';
+
 /// Regions offered for streaming availability & theatrical lists.
 const List<String> kRegions = [
   'TR', 'US', 'GB', 'DE', 'FR', 'NL', 'ES', 'IT', 'AZ', 'CA', 'AU', 'AT', 'BE', 'CH', 'SE',
@@ -9,7 +11,7 @@ const List<String> kRegions = [
 class SettingsState extends ChangeNotifier {
   SettingsState(this._prefs) {
     _languageCode = _prefs.getString('language'); // null = system
-    _themeMode = ThemeMode.values[(_prefs.getInt('theme') ?? 0).clamp(0, 2)];
+    _themeMode = ThemeMode.values[(_prefs.getInt('theme') ?? ThemeMode.dark.index).clamp(0, 2)];
     _region = _prefs.getString('region');
     _onboarded = _prefs.getBool('onboarded') ?? false;
   }
@@ -17,7 +19,7 @@ class SettingsState extends ChangeNotifier {
   final SharedPreferences _prefs;
 
   String? _languageCode;
-  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.dark;
   String? _region;
   bool _onboarded = false;
 
@@ -30,8 +32,20 @@ class SettingsState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// App language; English unless the user picked another one.
-  String get languageCode => _languageCode ?? 'en';
+  /// App language: the user's choice, otherwise the phone's language when the
+  /// app speaks it, otherwise English.
+  String get languageCode => _languageCode ?? supportedLanguage(_deviceLocales());
+
+  static List<Locale> _deviceLocales() => WidgetsBinding.instance.platformDispatcher.locales;
+
+  static String supportedLanguage(List<Locale> locales) {
+    for (final l in locales) {
+      for (final a in kAppLanguages) {
+        if (a.code == l.languageCode) return a.code;
+      }
+    }
+    return 'en';
+  }
   Locale get locale => Locale(languageCode);
   ThemeMode get themeMode => _themeMode;
   bool get onboarded => _onboarded;

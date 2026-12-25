@@ -14,7 +14,7 @@ class AppLanguage {
   const AppLanguage(this.code, this.nativeName, this.flag);
 }
 
-/// Supported UI languages. English is the default.
+/// Supported UI languages. The phone language is used when listed, else English.
 const List<AppLanguage> kAppLanguages = [
   AppLanguage('en', 'English', '🇬🇧'),
   AppLanguage('tr', 'Türkçe', '🇹🇷'),

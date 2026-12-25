@@ -5,10 +5,15 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
 import '../l10n/strings.dart';
 import '../models/media.dart';
+import '../models/trends.dart';
+import '../services/review.dart';
+import '../services/share.dart';
 import '../services/tmdb_api.dart';
 import '../state/library_state.dart';
 import '../widgets/common.dart';
 import '../widgets/media_row.dart';
+import '../widgets/star_bar.dart';
+import 'trends_screen.dart';
 
 Future<void> openUrl(BuildContext context, String url) async {
   final uri = Uri.parse(url);
@@ -52,6 +57,14 @@ class _DetailScreenState extends State<DetailScreen> {
               pinned: true,
               expandedHeight: 230,
               stretch: true,
+              actions: [
+                IconButton.filledTonal(
+                  tooltip: S.of(context).t('share'),
+                  icon: const Icon(Icons.share_rounded),
+                  onPressed: () => shareText(shareTitleText(S.of(context), item)),
+                ),
+                const SizedBox(width: 8),
+              ],
               flexibleSpace: FlexibleSpaceBar(
                 background: Stack(fit: StackFit.expand, children: [
                   NetImage(AppConfig.backdrop(item.backdropPath ?? item.posterPath, size: 'w1280')),
@@ -166,8 +179,6 @@ class _Body extends StatelessWidget {
     final watched = lib.isWatched(item);
     final trailer = detail.trailer;
     final region = context.read<TmdbApi>().region;
-    final tmdbUrl =
-        'https://www.themoviedb.org/${item.type == MediaType.movie ? 'movie' : 'tv'}/${item.id}';
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (detail.genres.isNotEmpty)
@@ -206,6 +217,30 @@ class _Body extends StatelessWidget {
           ),
         ]),
       ),
+      // ---- own rating
+      Container(
+        margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(children: [
+          Expanded(
+            child: Text(lib.ratingOf(item) > 0 ? s.t('my_rating') : s.t('rate_hint'),
+                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          ),
+          StarBar(
+            value: lib.ratingOf(item),
+            size: 28,
+            onChanged: (v) async {
+              final rv = context.read<ReviewPrompter>();
+              await lib.rate(item, v);
+              if (v >= 4) await rv.askIfDue();
+            },
+          ),
+        ]),
+      ),
       Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
         child: Wrap(spacing: 0, children: [
@@ -216,7 +251,7 @@ class _Body extends StatelessWidget {
               label: Text(s.t('trailer')),
             ),
           TextButton.icon(
-            onPressed: () => openUrl(context, tmdbUrl),
+            onPressed: () => openUrl(context, tmdbUrl(item)),
             icon: const Icon(Icons.open_in_new_rounded, size: 18),
             label: Text(s.t('open_tmdb')),
           ),
@@ -250,13 +285,19 @@ class _Body extends StatelessWidget {
       if (detail.directors.isNotEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Text.rich(TextSpan(children: [
-            TextSpan(
-                text:
-                    '${item.type == MediaType.movie ? s.t('director') : s.t('creators')}: ',
+          child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
+            Text('${item.type == MediaType.movie ? s.t('director') : s.t('creators')}:',
                 style: const TextStyle(fontWeight: FontWeight.w700)),
-            TextSpan(text: detail.directors.join(', ')),
-          ])),
+            for (final d in detail.directors)
+              item.type == MediaType.movie
+                  ? ActionChip(
+                      visualDensity: VisualDensity.compact,
+                      avatar: const Icon(Icons.movie_creation_outlined, size: 16),
+                      label: Text(d),
+                      onPressed: () => _openPerson(context, ListFilter(director: PersonPick(d), n: 20)),
+                    )
+                  : Text(d),
+          ]),
         ),
       if (detail.episodes != null && detail.episodes! > 0)
         Padding(
@@ -281,7 +322,15 @@ class _Body extends StatelessWidget {
             separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (_, i) {
               final c = detail.cast[i];
-              return SizedBox(
+              return InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _openPerson(
+                    context,
+                    ListFilter(
+                        type: item.type,
+                        actor: PersonPick(c.name, profilePath: c.profilePath),
+                        n: 20)),
+                child: SizedBox(
                 width: 80,
                 child: Column(children: [
                   ClipOval(
@@ -303,7 +352,7 @@ class _Body extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11, color: cs.outline)),
                 ]),
-              );
+              ));
             },
           ),
         ),
@@ -313,6 +362,9 @@ class _Body extends StatelessWidget {
       const SizedBox(height: 32),
     ]);
   }
+
+  void _openPerson(BuildContext context, ListFilter f) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => RankedListScreen.fromFilter(f)));
 }
 
 class _SectionTitle extends StatelessWidget {

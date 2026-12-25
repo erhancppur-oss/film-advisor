@@ -216,7 +216,7 @@ class AdvisorScreen extends StatelessWidget {
   void _profile(BuildContext context) {
     final s = S.of(context);
     final lib = context.read<LibraryState>();
-    final seeds = [...lib.watchlist.take(6), ...lib.watched.take(6)];
+    final seeds = [...lib.watchlist.take(6), ...lib.liked.take(6)];
     if (seeds.isEmpty) {
       showDialog<void>(
         context: context,

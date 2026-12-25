@@ -104,6 +104,8 @@ class AboutScreen extends StatelessWidget {
             child: Column(children: [
               for (final h in const [
                 (Icons.tune_rounded, 'about_h1'),
+                (Icons.local_movies_rounded, 'about_h6'),
+                (Icons.star_rounded, 'about_h7'),
                 (Icons.format_list_numbered_rounded, 'about_h2'),
                 (Icons.graphic_eq_rounded, 'about_h3'),
                 (Icons.translate_rounded, 'about_h4'),

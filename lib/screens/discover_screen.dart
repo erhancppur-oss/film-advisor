@@ -10,6 +10,7 @@ import '../state/library_state.dart';
 import '../widgets/common.dart';
 import '../widgets/hero_carousel.dart';
 import '../widgets/media_row.dart';
+import '../widgets/tonight_card.dart';
 import '../widgets/language_button.dart';
 import 'results_screen.dart';
 import 'settings_screen.dart';
@@ -162,6 +163,7 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
           return HeroCarousel(items: items);
         },
       ),
+      TonightCard(type: t),
       if (seeds.isNotEmpty)
         MediaRow(
           title: s.t('sec_for_you'),

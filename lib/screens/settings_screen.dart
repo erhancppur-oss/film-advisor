@@ -7,6 +7,7 @@ import '../l10n/strings.dart';
 import '../music/music_service.dart';
 import '../services/tmdb_api.dart';
 import '../state/advisor_prefs.dart';
+import '../services/review.dart';
 import '../state/library_state.dart';
 import '../state/settings_state.dart';
 import 'about_screen.dart';
@@ -132,6 +133,12 @@ class SettingsScreen extends StatelessWidget {
           title: Text(s.t('about')),
           onTap: () => Navigator.of(context)
               .push(AboutScreen.route()),
+        ),
+        ListTile(
+          leading: const Icon(Icons.star_outline_rounded),
+          title: Text(s.t('rate_app')),
+          trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+          onTap: ReviewPrompter.openStore,
         ),
         ListTile(
           leading: const Icon(Icons.apps_rounded),

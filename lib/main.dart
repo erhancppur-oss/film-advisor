@@ -8,6 +8,7 @@ import 'l10n/strings.dart';
 import 'music/music_service.dart';
 import 'screens/home_shell.dart';
 import 'screens/onboarding_screen.dart';
+import 'services/review.dart';
 import 'services/tmdb_api.dart';
 import 'state/advisor_prefs.dart';
 import 'state/library_state.dart';
@@ -21,7 +22,9 @@ Future<void> main() async {
       providers: [
         Provider<TmdbApi>(create: (_) => TmdbApi()),
         ChangeNotifierProvider<SettingsState>(create: (_) => SettingsState(prefs)),
-        ChangeNotifierProvider<LibraryState>(create: (_) => LibraryState(prefs)),
+        Provider<ReviewPrompter>(create: (_) => ReviewPrompter(prefs)),
+        ChangeNotifierProvider<LibraryState>(
+            create: (c) => LibraryState(prefs, onGood: c.read<ReviewPrompter>().good)),
         ChangeNotifierProvider<AdvisorPrefs>(create: (_) => AdvisorPrefs(prefs)),
         ChangeNotifierProvider<MusicService>(create: (_) => MusicService(prefs), lazy: false),
       ],
@@ -30,14 +33,36 @@ Future<void> main() async {
   );
 }
 
-const _seed = Color(0xFF7C5CFF);
+/// Cinema look: warm projector gold and velvet red on near-black.
+const _gold = Color(0xFFF2BE5C);
+const _velvet = Color(0xFFC8313A);
 
 ThemeData _theme(Brightness b) {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: _seed,
-    brightness: b,
-    surface: b == Brightness.dark ? const Color(0xFF0E0F1A) : null,
-  );
+  final dark = b == Brightness.dark;
+  final scheme = dark
+      ? ColorScheme.fromSeed(
+          seedColor: _gold,
+          brightness: b,
+          primary: _gold,
+          onPrimary: const Color(0xFF2A1A00),
+          primaryContainer: const Color(0xFF4A3410),
+          onPrimaryContainer: const Color(0xFFFFE2AE),
+          secondary: const Color(0xFFFF8A80),
+          secondaryContainer: const Color(0xFF5A1A20),
+          onSecondaryContainer: const Color(0xFFFFDAD6),
+          surface: const Color(0xFF100D0F),
+          surfaceContainerLowest: const Color(0xFF0B090A),
+          surfaceContainerLow: const Color(0xFF181417),
+          surfaceContainer: const Color(0xFF1C171B),
+          surfaceContainerHigh: const Color(0xFF241E22),
+          surfaceContainerHighest: const Color(0xFF2F272C),
+        )
+      : ColorScheme.fromSeed(
+          seedColor: _gold,
+          primary: const Color(0xFF7A5200),
+          secondary: _velvet,
+          surface: const Color(0xFFFFF9F0),
+        );
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
